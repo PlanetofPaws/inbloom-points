@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<base target="_top">
+<meta charset="utf-8">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Patrick+Hand+SC&family=Silkscreen&family=VT323&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+  :root{--bg:#BDBDBD;--win:#C3C3C3;--ink:#111;--navy:#0A1F8F;--navy2:#3A74D8;--shade:#808080;--dark:#404040;--light:#DFDFDF;--bad:#B3261E;--note:#FFF3B0}
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{background:var(--bg);color:var(--ink);font-family:"Noto Sans TC",-apple-system,sans-serif;font-size:15px;-webkit-font-smoothing:antialiased;padding:22px 12px 40px}
+  .frame{max-width:640px;margin:0 auto}
+  .hide{display:none!important}
+
+  /* 頁籤＋外框（呼應主視覺） */
+  .top{display:flex;justify-content:space-between;align-items:flex-end;gap:10px}
+  .tab{position:relative;display:inline-flex;align-items:center;gap:10px;background:#fff;border:2.5px solid var(--ink);border-left:0;border-bottom:0;padding:9px 16px 7px 6px;margin-left:34px;z-index:2;top:2.5px}
+  .tab::before{content:"";position:absolute;left:-30px;top:-2.5px;bottom:0;width:40px;background:#fff;border-top:2.5px solid var(--ink);border-left:2.5px solid var(--ink);transform:skewX(-32deg);transform-origin:bottom left;z-index:-1}
+  .logo{font-family:"Archivo Black",sans-serif;font-size:26px;letter-spacing:-.02em;line-height:1}
+  .badge{font-weight:900;font-size:13px;border:2px solid var(--ink);border-radius:50%;padding:3px 13px;transform:rotate(-3deg);white-space:nowrap}
+  .tag{font-family:Silkscreen,monospace;font-size:9px;letter-spacing:.06em;padding-bottom:9px;display:flex;align-items:center;gap:7px;white-space:nowrap}
+  .tag::before{content:"";width:11px;height:11px;background:var(--ink)}
+  .sheet{background:#fff;border:2.5px solid var(--ink);padding:16px 14px 22px;position:relative}
+  .who{font-family:Silkscreen,monospace;font-size:10px;text-align:right;margin-bottom:4px;letter-spacing:.05em}
+
+  /* 手寫圈選導覽 */
+  nav{display:flex;justify-content:space-around;margin:0 0 20px}
+  nav button{position:relative;background:none;border:0;padding:9px 12px;cursor:pointer;color:var(--ink);display:flex;flex-direction:column;align-items:center;line-height:1.05;opacity:.45}
+  nav .en{font-family:"Patrick Hand SC",cursive;font-size:23px}
+  nav .zh{font-weight:900;font-size:11px;letter-spacing:.25em;margin-top:2px}
+  nav button.on{opacity:1}
+  nav button.on::before{content:"";position:absolute;inset:-1px -6px;border:2px solid var(--ink);border-radius:50%;transform:rotate(-6deg)}
+  nav button.on::after{content:"";position:absolute;inset:3px -11px -3px -2px;border:1.3px solid var(--ink);border-radius:46% 54% 50% 50%;transform:rotate(4deg)}
+
+  /* Win98 視窗 */
+  .win{background:var(--win);border:2px solid;border-color:var(--light) var(--dark) var(--dark) var(--light);box-shadow:1px 1px 0 var(--ink),inset 1px 1px #fff,inset -1px -1px var(--shade);padding:3px;margin-bottom:16px}
+  .bar{background:linear-gradient(90deg,var(--navy),var(--navy2));color:#fff;font-family:Silkscreen,monospace;font-size:11px;display:flex;justify-content:space-between;align-items:center;padding:3px 3px 3px 7px;letter-spacing:.03em;gap:8px}
+  .bar span:first-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .ctl{display:flex;gap:2px;flex:none}
+  .ctl i{width:17px;height:15px;background:var(--win);border:1.5px solid;border-color:#fff var(--dark) var(--dark) #fff;color:var(--ink);font:10px/1 Silkscreen,monospace;font-style:normal;display:grid;place-items:center}
+  .body{padding:14px 12px}
+
+  label{display:block;font-size:13px;font-weight:700;margin:13px 0 5px}
+  label:first-child{margin-top:0}
+  input{width:100%;font:16px "Noto Sans TC",sans-serif;padding:9px 10px;background:#fff;color:var(--ink);border:2px solid;border-color:var(--shade) #fff #fff var(--shade);box-shadow:inset 1px 1px var(--dark);border-radius:0;-webkit-appearance:none;appearance:none}
+  input:focus{outline:1px dotted var(--ink);outline-offset:2px}
+  .row{display:flex;gap:10px;align-items:flex-end}.row>*{flex:1}
+  .btn{display:block;width:100%;margin-top:14px;font:700 15px "Noto Sans TC",sans-serif;letter-spacing:.12em;color:var(--ink);background:var(--win);border:2px solid;border-color:#fff var(--dark) var(--dark) #fff;box-shadow:inset -1px -1px var(--shade),inset 1px 1px var(--light);padding:11px;cursor:pointer;border-radius:0}
+  .btn.main{box-shadow:0 0 0 1.5px var(--ink),inset -1px -1px var(--shade),inset 1px 1px var(--light)}
+  .btn:active{border-color:var(--dark) #fff #fff var(--dark);box-shadow:inset 1px 1px var(--shade)}
+  .btn:disabled{color:var(--shade);text-shadow:1px 1px #fff;cursor:default}
+  .btn.small{display:inline-block;width:auto;margin:0;padding:9px 14px;font-size:14px;letter-spacing:.05em;flex:none}
+  .btn.danger{color:var(--bad)}
+  .hint{font-size:12px;color:#333;margin-top:8px;line-height:1.6}
+  .calc{font-family:VT323,"Noto Sans TC",monospace;font-size:20px;color:var(--navy);margin-top:6px;min-height:20px}
+  .warn{background:var(--note);border:1.5px dashed var(--ink);padding:9px 11px;font-size:13px;line-height:1.6;margin-bottom:12px}
+  .timer{font-family:VT323,monospace;font-size:17px;font-weight:400;color:var(--navy)}
+
+  .member{display:flex;justify-content:space-between;align-items:flex-end;gap:10px}
+  .member .n{font-weight:900;font-size:20px}
+  .member .p{font-family:VT323,monospace;font-size:21px;margin-top:2px}
+  .chip{font-family:Silkscreen,monospace;font-size:9px;padding:2px 6px;border:1.5px solid var(--ink);display:inline-block;margin-top:5px;background:#fff}
+  .chip.on{background:var(--ink);color:#fff}
+  .bal{text-align:right;line-height:1}
+  .bal b{font-family:"Archivo Black",sans-serif;font-size:48px;letter-spacing:-.03em;font-weight:400}
+  .bal span{display:block;font-family:Silkscreen,monospace;font-size:9px;margin-top:5px}
+  .well{background:#fff;border:2px solid;border-color:var(--shade) #fff #fff var(--shade);padding:4px 10px}
+  .lots{margin-top:12px;font-family:VT323,"Noto Sans TC",monospace;font-size:18px}
+  .lots div{display:flex;justify-content:space-between;padding:2px 0}
+  .quick{display:flex;gap:8px;margin-top:8px}
+  .quick button{flex:1;font:700 14px "Noto Sans TC",sans-serif;background:var(--win);border:2px solid;border-color:#fff var(--dark) var(--dark) #fff;padding:7px;cursor:pointer;color:var(--ink)}
+
+  .log .it{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px dashed #999}
+  .log .it:last-child{border-bottom:0}
+  .log .a{font-size:14px;font-weight:700}
+  .log .t{font-family:VT323,"Noto Sans TC",monospace;font-size:16px;color:#444;margin-top:1px}
+  .pt{font-family:"Archivo Black",sans-serif;font-size:18px;white-space:nowrap}
+  .minus{color:var(--bad)}
+  .empty{font-family:VT323,monospace;font-size:18px;padding:8px 0;color:#555}
+
+  .pbar{height:22px;background:#fff;border:2px solid;border-color:var(--shade) #fff #fff var(--shade);padding:2px}
+  .pbar i{display:block;height:100%;width:55%;background:repeating-linear-gradient(90deg,var(--navy) 0 11px,transparent 11px 13px)}
+  .pbar.run i{animation:load 1.8s steps(14) infinite}
+  @keyframes load{from{width:0}to{width:100%}}
+  .mono{font-family:VT323,"Noto Sans TC",monospace;font-size:18px;line-height:1.3;margin:10px 0 0}
+
+  .toast{position:fixed;left:50%;bottom:20px;transform:translate(-50%,12px);background:#fff;border:2.5px solid var(--ink);box-shadow:4px 4px 0 var(--ink);padding:10px 14px;font-family:VT323,"Noto Sans TC",monospace;font-size:19px;max-width:92%;opacity:0;transition:.2s;pointer-events:none;z-index:30}
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+  .toast.bad{color:var(--bad)}
+
+  .foot{margin-top:26px;border-top:2.5px solid var(--ink);padding-top:12px;display:flex;justify-content:space-between;align-items:flex-end;gap:12px}
+  .mark{font-family:"Archivo Black",sans-serif;font-size:clamp(34px,9.5vw,60px);line-height:.8;letter-spacing:-.04em}
+  .sys{font-family:VT323,monospace;font-size:13px;line-height:1.15;text-align:right;flex:none}
+  @media(max-width:420px){.tag{display:none}.foot{flex-direction:column;align-items:flex-start}.sys{text-align:left}}
+</style>
+</head>
+<body data-token="<?= initToken ?>">
+<div class="frame">
+  <div class="top">
+    <div class="tab"><span class="logo">(iN)Bloom</span><span class="badge">山花</span></div>
+    <div class="tag">FLOWERS OUT OF PLACE</div>
+  </div>
+  <div class="sheet">
+    <div class="who" id="who">STAFF MODE</div>
+    <nav>
+      <button data-tab="earn" class="on"><span class="en">Earn</span><span class="zh">發點</span></button>
+      <button data-tab="redeem"><span class="en">Redeem</span><span class="zh">核銷</span></button>
+      <button data-tab="search"><span class="en">Search</span><span class="zh">查詢</span></button>
+      <button data-tab="log"><span class="en">Log</span><span class="zh">紀錄</span></button>
+    </nav>
+
+    <div id="boot" class="win">
+      <div class="bar"><span>I AM LOADING... (55%)</span><span class="ctl"><i>_</i><i>□</i><i>×</i></span></div>
+      <div class="body"><div class="pbar run"><i></i></div><p class="mono" id="boot-msg">連線到山花資料庫…</p></div>
+    </div>
+
+    <!-- 發點 -->
+    <section id="tab-earn" class="hide">
+      <div class="win">
+        <div class="bar"><span>EARN.EXE — 發點給團購主</span><span class="ctl"><i>_</i><i>□</i><i>×</i></span></div>
+        <div class="body">
+          <label>團購主電話 <span id="e-known" class="timer"></span></label>
+          <input id="e-phone" type="tel" inputmode="numeric" placeholder="0912345678">
+          <label>團購主姓名</label>
+          <input id="e-name" placeholder="第一次填，之後自動帶入">
+          <div class="row">
+            <div><label>這單杯數</label><input id="e-cups" type="number" inputmode="numeric" min="0" placeholder="23"></div>
+            <div><label>送出點數</label><input id="e-points" type="number" inputmode="numeric" placeholder="自動計算"></div>
+          </div>
+          <div id="e-calc" class="calc"></div>
+          <label>備註</label>
+          <input id="e-note" placeholder="公司名、取貨時間…（選填）">
+          <button class="btn main" id="e-go">發點 OK</button>
+          <div class="hint" id="e-rule"></div>
+        </div>
+      </div>
+      <div id="e-result"></div>
+    </section>
+
+    <!-- 核銷 -->
+    <section id="tab-redeem" class="hide">
+      <div class="win">
+        <div class="bar"><span>REDEEM.EXE — 核銷</span><span class="ctl"><i>_</i><i>□</i><i>×</i></span></div>
+        <div class="body">
+          <label>6 位數核銷碼，或電話</label>
+          <div class="row">
+            <input id="r-key" inputmode="numeric" placeholder="482913 / 0912345678">
+            <button class="btn small" id="r-find">查詢</button>
+          </div>
+          <div class="hint">客人在 LINE 出示 QR 時，用手機相機掃，會直接打開這一頁。</div>
+        </div>
+      </div>
+      <div id="r-panel" class="hide">
+        <div id="r-member"></div>
+        <div class="win">
+          <div class="bar"><span>CONFIRM.EXE — 本次折抵</span><span class="ctl"><i>_</i><i>□</i><i>×</i></span></div>
+          <div class="body">
+            <div id="r-phonewarn" class="warn hide">這位客人沒有出示核銷碼，請先<b>核對姓名</b>再核銷。</div>
+            <label>折抵點數 <span class="timer" id="r-timer"></span></label>
+            <input id="r-points" type="number" inputmode="numeric">
+            <div class="quick" id="r-quick"></div>
+            <label>備註</label>
+            <input id="r-note" placeholder="例如：抵 2 杯 想睡（選填）">
+            <button class="btn main" id="r-go">確認核銷</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 查詢 -->
+    <section id="tab-search" class="hide">
+      <div class="win">
+        <div class="bar"><span>SEARCH.EXE — 查詢團購主</span><span class="ctl"><i>_</i><i>□</i><i>×</i></span></div>
+        <div class="body">
+          <label>電話</label>
+          <div class="row">
+            <input id="s-phone" type="tel" inputmode="numeric" placeholder="0912345678">
+            <button class="btn small" id="s-find">查詢</button>
+          </div>
+        </div>
+      </div>
+      <div id="s-panel" class="hide">
+        <div id="s-member"></div>
+        <div class="win">
+          <div class="bar"><span>EDIT.EXE — 修改</span><span class="ctl"><i>_</i><i>□</i><i>×</i></span></div>
+          <div class="body">
+            <label>姓名</label>
+            <div class="row"><input id="s-name"><button class="btn small" id="s-savename">儲存</button></div>
+            <label>手動調整點數</label>
+            <div class="row">
+              <input id="s-adj" type="number" inputmode="numeric" placeholder="+38 / -38" style="flex:1">
+              <input id="s-adjnote" placeholder="原因（必填）" style="flex:2">
+            </div>
+            <button class="btn" id="s-adjgo">送出調整</button>
+            <button class="btn danger hide" id="s-unbind">解除 LINE 綁定</button>
+          </div>
+        </div>
+        <div class="win">
+          <div class="bar"><span>HISTORY.LOG — 點數紀錄</span><span class="ctl"><i>_</i><i>□</i><i>×</i></span></div>
+          <div class="body"><div class="well log" id="s-hist"></div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 紀錄 -->
+    <section id="tab-log" class="hide">
+      <div class="win">
+        <div class="bar"><span>ALL.LOG — 最近 50 筆</span><span class="ctl"><i>_</i><i>□</i><i>×</i></span></div>
+        <div class="body"><div class="well log" id="l-list"></div></div>
+      </div>
+    </section>
+
+    <div class="foot">
+      <span class="mark">(iN)Bloom</span>
+      <span class="sys">*** CALICO_INBLOOM.SYS<br>GROUP ORDER REWARD<br>STAFF ONLY :)</span>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const INIT_TOKEN = document.body.dataset.token || '';
+const CTL = '<span class="ctl"><i>_</i><i>□</i><i>×</i></span>';
+let S = {};
+let R = { mode:null };
+let timerId = null;
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function run(fn, ...args){
+  return new Promise((res,rej)=>google.script.run.withSuccessHandler(res).withFailureHandler(e=>rej(e))[fn](...args));
+}
+function toast(msg, kind){
+  const t=$('toast');
+  t.textContent = (kind==='bad' ? '*** STOP :) ' : 'DONE :) ') + msg;
+  t.className='toast show '+(kind||'');
+  clearTimeout(t._h); t._h=setTimeout(()=>t.className='toast',3400);
+}
+function errMsg(e){ return (e && e.message ? e.message : String(e)).replace(/^Error:\s*/,''); }
+async function busy(btn, fn){
+  btn.disabled=true; const txt=btn.textContent; btn.textContent='處理中…';
+  try{ await fn(); } catch(e){ toast(errMsg(e),'bad'); } finally { btn.disabled=false; if(btn.textContent==='處理中…') btn.textContent=txt; }
+}
+function win(title, inner){ return `<div class="win"><div class="bar"><span>${title}</span>${CTL}</div><div class="body">${inner}</div></div>`; }
+function showTab(name){
+  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.tab===name));
+  document.querySelectorAll('section').forEach(s=>s.classList.add('hide'));
+  $('tab-'+name).classList.remove('hide');
+  if(name==='log') loadLog();
+}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
+
+function memberCard(m, sum){
+  const lots = (sum.lots||[]).map(l=>`<div><span>${esc(l.expiry)} 到期</span><span>${l.remaining} PTS</span></div>`).join('');
+  return win('CONTACT.TXT — 團購主', `<div class="member">
+    <div><div class="n">${esc(m.name||'（未填姓名）')}</div><div class="p">${esc(m.phone)}</div>
+      <span class="chip ${m.bound?'on':''}">${m.bound?'LINE ✓'+(m.lineName?' '+esc(m.lineName):''):'NO LINE'}</span></div>
+    <div class="bal"><b>${sum.balance}</b><span>POINTS 可用點數</span></div>
+  </div>${lots?`<div class="well lots">${lots}</div>`:''}`);
+}
+function histList(items, showWho){
+  if(!items.length) return '<div class="empty">C:\\&gt; 還沒有紀錄_</div>';
+  return items.map(h=>`<div class="it"><div>
+      <div class="a">${showWho?esc(h.name||h.phone)+'・':''}${esc(h.type)}${h.cups?`・${esc(h.cups)} 杯`:''}</div>
+      <div class="t">${esc(h.time)}${h.staff?' / '+esc(h.staff):''}${h.note?' / '+esc(h.note):''}${h.expiry?' / '+esc(h.expiry)+' 到期':''}</div>
+    </div><div class="pt ${h.points>0?'':'minus'}">${h.points>0?'+':''}${h.points}</div></div>`).join('');
+}
+
+/* ---------- 發點 ---------- */
+function calcEarn(){
+  const cups = Number($('e-cups').value)||0;
+  const auto = Math.floor(cups/S.perCups)*S.perPoints;
+  $('e-points').placeholder = auto ? String(auto) : '自動計算';
+  const pts = $('e-points').value!=='' ? Number($('e-points').value) : auto;
+  $('e-calc').textContent = cups ? `> ${cups} 杯 = ${pts} 點${$('e-points').value!==''?'（手動）':''}` : '';
+}
+$('e-cups').oninput = calcEarn; $('e-points').oninput = calcEarn;
+$('e-phone').onblur = async ()=>{
+  const p=$('e-phone').value.trim(); $('e-known').textContent='';
+  if(p.replace(/\D/g,'').length<9) return;
+  try{ const r=await run('lookup',p);
+    if(r.found){ if(!$('e-name').value && r.member.name) $('e-name').value=r.member.name;
+      $('e-known').textContent=`老客人・目前 ${r.summary.balance} 點`; }
+    else $('e-known').textContent='新的團購主';
+  }catch(e){}
+};
+$('e-go').onclick = ()=>busy($('e-go'), async ()=>{
+  const r = await run('earn',{phone:$('e-phone').value, name:$('e-name').value, cups:$('e-cups').value, points:$('e-points').value, note:$('e-note').value});
+  toast(r.msg);
+  $('e-result').innerHTML = memberCard(r.member,r.summary);
+  ['e-phone','e-name','e-cups','e-points','e-note'].forEach(id=>$(id).value=''); $('e-known').textContent=''; calcEarn();
+});
+
+/* ---------- 核銷 ---------- */
+function openRedeem(mode, data){
+  R = { mode, token:data.token, phone:data.member.phone };
+  $('r-panel').classList.remove('hide');
+  $('r-member').innerHTML = memberCard(data.member, data.summary);
+  $('r-phonewarn').classList.toggle('hide', mode!=='phone');
+  const max = Math.min(S.maxUse, data.summary.balance);
+  $('r-points').value = max>0 ? max : '';
+  const qs = [S.perPoints, S.perPoints*2, max].filter((v,i,a)=>v>0 && v<=max && a.indexOf(v)===i);
+  $('r-quick').innerHTML = qs.map(v=>`<button data-v="${v}">${v===max?'MAX '+v:v}</button>`).join('');
+  $('r-quick').querySelectorAll('button').forEach(b=>b.onclick=()=>$('r-points').value=b.dataset.v);
+  $('r-go').disabled = max<=0;
+  $('r-go').textContent = max>0 ? '確認核銷' : '沒有可用點數';
+  clearInterval(timerId); $('r-timer').textContent='';
+  if(mode==='token'){
+    let left = data.secondsLeft;
+    const tick=()=>{ left--; $('r-timer').textContent = left>0?`核銷碼剩 ${Math.floor(left/60)}:${String(left%60).padStart(2,'0')}`:'核銷碼已過期'; if(left<=0) clearInterval(timerId); };
+    tick(); timerId=setInterval(tick,1000);
+  }
+}
+async function findRedeem(key){
+  key = String(key||'').trim();
+  const digits = key.replace(/\D/g,'');
+  $('r-panel').classList.add('hide');
+  if(/^\d{6}$/.test(digits) || key.length>12){
+    openRedeem('token', await run('tokenInfo', key.length>12?key:digits));
+  } else if(digits.length>=9){
+    const r = await run('lookup', digits);
+    if(!r.found) throw new Error('查無這支電話的團購紀錄');
+    openRedeem('phone', r);
+  } else throw new Error('請輸入 6 位數核銷碼或電話');
+}
+$('r-find').onclick = ()=>busy($('r-find'), ()=>findRedeem($('r-key').value));
+$('r-key').onkeydown = e=>{ if(e.key==='Enter') $('r-find').click(); };
+$('r-go').onclick = ()=>busy($('r-go'), async ()=>{
+  const pts = Number($('r-points').value);
+  if(!confirm(`確定折抵 ${pts} 點？`)) return;
+  const r = R.mode==='token'
+    ? await run('redeemToken',{token:R.token, points:pts, note:$('r-note').value})
+    : await run('redeemPhone',{phone:R.phone, points:pts, note:$('r-note').value});
+  toast(r.msg); clearInterval(timerId);
+  $('r-member').innerHTML = memberCard(r.member, r.summary);
+  $('r-go').disabled = true; $('r-go').textContent='✓ 已核銷'; $('r-key').value=''; $('r-note').value=''; $('r-timer').textContent='';
+});
+
+/* ---------- 查詢 ---------- */
+function renderSearch(r){
+  $('s-panel').classList.remove('hide');
+  $('s-member').innerHTML = memberCard(r.member, r.summary);
+  $('s-name').value = r.member.name||'';
+  $('s-unbind').classList.toggle('hide', !r.member.bound);
+  $('s-hist').innerHTML = histList(r.summary.history);
+}
+$('s-find').onclick = ()=>busy($('s-find'), async ()=>{
+  const r = await run('lookup',$('s-phone').value);
+  if(!r.found){ $('s-panel').classList.add('hide'); throw new Error('查無這支電話的紀錄'); }
+  renderSearch(r);
+});
+$('s-phone').onkeydown = e=>{ if(e.key==='Enter') $('s-find').click(); };
+$('s-savename').onclick = ()=>busy($('s-savename'), async ()=>{
+  const r = await run('saveName',{phone:$('s-phone').value, name:$('s-name').value}); toast(r.msg); renderSearch(r);
+});
+$('s-adjgo').onclick = ()=>busy($('s-adjgo'), async ()=>{
+  const v = Number($('s-adj').value);
+  if(!confirm(`確定${v>0?'補':'扣'} ${Math.abs(v)} 點？`)) return;
+  const r = await run('adjust',{phone:$('s-phone').value, points:v, note:$('s-adjnote').value});
+  toast(r.msg); $('s-adj').value=''; $('s-adjnote').value=''; renderSearch(r);
+});
+$('s-unbind').onclick = ()=>busy($('s-unbind'), async ()=>{
+  if(!confirm('解除後，客人要重新在 LINE 輸入電話綁定。確定？')) return;
+  const r = await run('unbind',$('s-phone').value); toast(r.msg); renderSearch(r);
+});
+
+/* ---------- 紀錄 ---------- */
+async function loadLog(){
+  $('l-list').innerHTML='<div class="empty">LOADING..._</div>';
+  try{ $('l-list').innerHTML = histList(await run('recent'), true); }
+  catch(e){ $('l-list').innerHTML = `<div class="empty">*** STOP :) ${esc(errMsg(e))}</div>`; }
+}
+
+/* ---------- 啟動 ---------- */
+(async function(){
+  try{
+    const r = await run('staffInit');
+    S = r.settings;
+    $('who').textContent = 'USER: ' + r.staff.name;
+    $('e-rule').textContent = `每 ${S.perCups} 杯送 ${S.perPoints} 點・${S.months} 個月內有效・客人單次最多折抵 ${S.maxUse} 點`;
+    $('boot').classList.add('hide');
+    if(INIT_TOKEN){
+      showTab('redeem');
+      try{ await findRedeem(INIT_TOKEN); }catch(e){ toast(errMsg(e),'bad'); }
+    } else showTab('earn');
+  }catch(e){
+    document.querySelector('#boot .pbar').classList.remove('run');
+    $('boot-msg').textContent = '*** STOP :) ' + errMsg(e);
+  }
+})();
+</script>
+</body>
+</html>
