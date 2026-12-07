@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<title>山花｜團購主點數</title>
+<script src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<style>
+  :root{--cream:#F6F1E7;--card:#FFFDF8;--purple:#6F5B8E;--purple-l:#EDE6F5;--ink:#3A3A3C;--mute:#8A8690;--line:#E6DFD2;--ok:#4E7D5B;--bad:#B5534B}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--cream);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"PingFang TC","Noto Sans TC",sans-serif;-webkit-font-smoothing:antialiased;min-height:100vh}
+  .wrap{max-width:440px;margin:0 auto;padding:28px 18px calc(40px + env(safe-area-inset-bottom))}
+  .brand{text-align:center;margin-bottom:22px}
+  .brand .en{font-size:11px;letter-spacing:.35em;color:var(--mute)}
+  .brand .zh{font-size:20px;letter-spacing:.2em;margin-top:6px;font-weight:600}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px;margin-bottom:14px}
+  .hero{text-align:center;padding:28px 20px}
+  .hero .hi{font-size:14px;color:var(--mute)}
+  .hero .num{font-size:56px;font-weight:600;color:var(--purple);line-height:1.1;margin:10px 0 2px;letter-spacing:-.02em}
+  .hero .unit{font-size:13px;color:var(--mute)}
+  .hero .worth{font-size:13px;margin-top:10px;color:var(--ink)}
+  .btn{display:block;width:100%;border:0;border-radius:14px;padding:15px;font-size:16px;font-weight:600;background:var(--purple);color:#fff;letter-spacing:.08em;cursor:pointer;font-family:inherit}
+  .btn:disabled{opacity:.45}
+  .btn.ghost{background:transparent;color:var(--purple);border:1px solid var(--purple)}
+  h3{font-size:12px;color:var(--mute);font-weight:500;letter-spacing:.15em;margin:0 0 10px}
+  .lot,.it{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--line);font-size:14px}
+  .lot:last-child,.it:last-child{border-bottom:0}
+  .soon{color:var(--bad);font-size:11px;margin-left:6px}
+  .t{font-size:12px;color:var(--mute);margin-top:2px}
+  .pt{font-weight:600}.plus{color:var(--ok)}.minus{color:var(--bad)}
+  .rules{font-size:13px;line-height:1.9;color:var(--ink);padding-left:18px;margin:0}
+  input{width:100%;border:1px solid var(--line);border-radius:12px;padding:14px;font-size:18px;letter-spacing:.06em;background:#fff;margin:12px 0 14px;font-family:inherit;text-align:center}
+  input:focus{outline:2px solid var(--purple-l);border-color:var(--purple)}
+  .center{text-align:center}
+  .mute{color:var(--mute);font-size:13px;line-height:1.7}
+  .err{color:var(--bad);font-size:13px;min-height:18px;text-align:center}
+  .hide{display:none!important}
+  /* 核銷碼畫面 */
+  .sheet{position:fixed;inset:0;background:rgba(58,58,60,.45);display:flex;align-items:flex-end;justify-content:center;z-index:10}
+  .sheet .panel{background:var(--card);width:100%;max-width:440px;border-radius:24px 24px 0 0;padding:26px 22px calc(26px + env(safe-area-inset-bottom));text-align:center}
+  #qr{display:inline-block;padding:14px;background:#fff;border-radius:16px;border:1px solid var(--line);margin:14px 0 6px}
+  #qr img,#qr canvas{display:block}
+  .code{font-size:34px;letter-spacing:.3em;font-weight:600;color:var(--ink);margin:6px 0 2px;padding-left:.3em}
+  .count{font-size:13px;color:var(--mute)}
+  .done{font-size:44px;color:var(--ok);margin:12px 0 4px}
+  .loading{text-align:center;color:var(--mute);padding:60px 0;font-size:14px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="brand"><div class="en">in(BLOOM)</div><div class="zh">山花 團購主點數</div></div>
+
+  <div id="v-loading" class="loading">載入中…</div>
+
+  <!-- 綁定電話 -->
+  <div id="v-bind" class="hide">
+    <div class="card center">
+      <div style="font-size:15px;font-weight:600">揪團辛苦了 🌸</div>
+      <p class="mute">第一次使用，請輸入你在山花團訂時留的電話。<br>綁定之後，就能隨時在這裡查看點數。</p>
+      <input id="b-phone" type="tel" inputmode="numeric" placeholder="0912345678" maxlength="12">
+      <div class="err" id="b-err"></div>
+      <button class="btn" id="b-go">綁定</button>
+    </div>
+    <p class="mute center">一支電話只能綁定一個 LINE 帳號。<br>如果顯示已被綁定，請聯繫店員協助。</p>
+  </div>
+
+  <!-- 主畫面 -->
+  <div id="v-home" class="hide">
+    <div class="card hero">
+      <div class="hi" id="h-hi"></div>
+      <div class="num" id="h-bal">0</div>
+      <div class="unit">可用點數</div>
+      <div class="worth" id="h-worth"></div>
+    </div>
+    <button class="btn" id="h-show">出示核銷碼</button>
+    <p class="mute center" style="margin:8px 0 18px">結帳時出示給店員掃描</p>
+
+    <div class="card" id="h-lots-card"><h3>點數到期日</h3><div id="h-lots"></div></div>
+    <div class="card"><h3>點數紀錄</h3><div id="h-hist"></div></div>
+    <div class="card"><h3>回饋規則</h3><ul class="rules" id="h-rules"></ul></div>
+  </div>
+
+  <div id="v-error" class="hide card center">
+    <p class="mute" id="e-msg"></p>
+    <button class="btn ghost" onclick="location.reload()">重新整理</button>
+  </div>
+</div>
+
+<!-- 核銷碼 -->
+<div class="sheet hide" id="v-qr">
+  <div class="panel">
+    <div id="q-live">
+      <h3 style="margin:0">請出示給店員</h3>
+      <div id="qr"></div>
+      <div class="code" id="q-code"></div>
+      <div class="count" id="q-count"></div>
+      <p class="mute" style="margin:10px 0 16px">店員也可以直接輸入上面的 6 位數字<br>本次最多可折抵 <b id="q-max"></b> 點</p>
+    </div>
+    <div id="q-done" class="hide">
+      <div class="done">✓</div>
+      <div style="font-size:17px;font-weight:600">已折抵 <span id="q-used"></span> 點</div>
+      <p class="mute">剩餘 <span id="q-left"></span> 點・謝謝你幫大家揪團 🌸</p>
+    </div>
+    <div id="q-exp" class="hide"><p class="mute" style="margin:16px 0">核銷碼已過期，請重新產生</p></div>
+    <button class="btn ghost" id="q-close">關閉</button>
+  </div>
+</div>
+
+<script>
+/* ======== 設定（部署後填這兩個） ======== */
+const LIFF_ID = '在這裡貼上 LIFF ID';
+const API_URL = '在這裡貼上客人端 API 的網址（…/exec）';
+/* ===================================== */
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let pollId=null, countId=null, currentToken=null;
+
+function view(name){
+  ['loading','bind','home','error'].forEach(v=>$('v-'+v).classList.toggle('hide', v!==name));
+}
+function fail(msg){ $('e-msg').textContent = msg; view('error'); }
+
+async function call(action, data){
+  const idToken = liff.getIDToken();
+  const res = await fetch(API_URL, {
+    method:'POST',
+    headers:{'Content-Type':'text/plain;charset=utf-8'},
+    body: JSON.stringify(Object.assign({action, idToken}, data||{}))
+  });
+  const j = await res.json();
+  if(!j.ok){
+    if(j.error==='LOGIN_EXPIRED'){ liff.logout(); liff.login({redirectUri: location.href}); throw new Error('重新登入中…'); }
+    throw new Error(j.error);
+  }
+  return j;
+}
+
+function render(me){
+  if(!me.bound){ view('bind'); return; }
+  const s = me.summary, r = me.rules;
+  $('h-hi').textContent = `${me.name ? me.name+'，' : ''}揪團辛苦了`;
+  $('h-bal').textContent = s.balance;
+  $('h-worth').textContent = s.balance>0 ? `可折抵 NT$${s.balance}` : '團訂滿 '+r.perCups+' 杯就會累積點數';
+  $('h-show').disabled = s.balance<=0;
+
+  const soon = Date.now() + 14*864e5;
+  $('h-lots-card').classList.toggle('hide', !s.lots.length);
+  $('h-lots').innerHTML = s.lots.map(l=>{
+    const near = new Date(l.expiry.replace(/\//g,'-')+'T23:59:59').getTime() < soon;
+    return `<div class="lot"><span>${esc(l.expiry)} 到期${near?'<span class="soon">即將到期</span>':''}</span><span class="pt">${l.remaining} 點</span></div>`;
+  }).join('');
+
+  $('h-hist').innerHTML = s.history.length ? s.history.map(h=>`
+    <div class="it"><div><div>${esc(h.type)}${h.cups?`・${esc(h.cups)} 杯`:''}</div><div class="t">${esc(h.time)}</div></div>
+    <div class="pt ${h.points>0?'plus':'minus'}">${h.points>0?'+':''}${h.points}</div></div>`).join('')
+    : '<p class="mute" style="margin:0">還沒有紀錄</p>';
+
+  $('h-rules').innerHTML = `
+    <li>電話或線上團訂，每滿 ${r.perCups} 杯送 ${r.perPoints} 點（1 點折 1 元）</li>
+    <li>點數自發送日起 ${r.months} 個月內有效，先到期的先折抵</li>
+    <li>每次消費最多折抵 ${r.maxUse} 點，不找零、不兌現</li>
+    <li>外送平台訂單不適用</li>`;
+  view('home');
+}
+
+async function loadMe(){ render(await call('me')); }
+
+/* 綁定 */
+$('b-go').onclick = async ()=>{
+  const btn=$('b-go'); $('b-err').textContent=''; btn.disabled=true; btn.textContent='綁定中…';
+  try{ render(await call('bind',{phone:$('b-phone').value})); }
+  catch(e){ $('b-err').textContent = e.message; }
+  finally{ btn.disabled=false; btn.textContent='綁定'; }
+};
+
+/* 出示核銷碼 */
+$('h-show').onclick = async ()=>{
+  const btn=$('h-show'); btn.disabled=true; btn.textContent='產生中…';
+  try{
+    const t = await call('token');
+    currentToken = t.token;
+    $('qr').innerHTML='';
+    new QRCode($('qr'), {text:t.url, width:200, height:200, colorDark:'#3A3A3C', colorLight:'#ffffff', correctLevel:QRCode.CorrectLevel.M});
+    $('q-code').textContent = t.code;
+    $('q-max').textContent = Math.min(t.maxUse, t.balance);
+    $('q-live').classList.remove('hide'); $('q-done').classList.add('hide'); $('q-exp').classList.add('hide');
+    $('v-qr').classList.remove('hide');
+    let left = t.seconds;
+    const tick=()=>{ $('q-count').textContent = `${Math.floor(left/60)}:${String(left%60).padStart(2,'0')} 內有效`; if(left--<=0) expired(); };
+    clearInterval(countId); tick(); countId=setInterval(tick,1000);
+    clearInterval(pollId); pollId=setInterval(poll,3000);
+  }catch(e){ alert(e.message); }
+  finally{ btn.textContent='出示核銷碼'; btn.disabled=false; }
+};
+async function poll(){
+  if(!currentToken) return;
+  try{
+    const s = await call('tokenStatus',{token:currentToken});
+    if(s.status==='已使用'){
+      stopTimers();
+      $('q-used').textContent = s.used; $('q-left').textContent = s.balance;
+      $('q-live').classList.add('hide'); $('q-done').classList.remove('hide');
+      loadMe();
+    } else if(s.status!=='有效') expired();
+  }catch(e){}
+}
+function expired(){ stopTimers(); $('q-live').classList.add('hide'); $('q-exp').classList.remove('hide'); }
+function stopTimers(){ clearInterval(pollId); clearInterval(countId); }
+$('q-close').onclick = ()=>{ stopTimers(); currentToken=null; $('v-qr').classList.add('hide'); };
+
+/* 啟動 */
+(async function(){
+  try{
+    await liff.init({ liffId: LIFF_ID });
+    if(!liff.isLoggedIn()){ liff.login({ redirectUri: location.href }); return; }
+    await loadMe();
+  }catch(e){ fail(e.message || '載入失敗，請稍後再試'); }
+})();
+</script>
+</body>
+</html>
