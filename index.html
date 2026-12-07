@@ -96,7 +96,7 @@
     <!-- 載入中 -->
     <div id="v-loading" class="win">
       <div class="bar"><span>I AM THIRSTY (55%)</span><span class="ctl"><i>_</i><i>□</i><i>×</i></span></div>
-      <div class="body"><div class="pbar run"><i></i></div><p class="mono" style="margin:10px 0 0">讀取你的點數中…</p></div>
+      <div class="body"><div class="pbar run"><i></i></div><p class="mono" style="margin:10px 0 0" id="l-step">STEP 1/3 啟動 LINE…</p></div>
     </div>
 
     <!-- 綁定 -->
@@ -121,6 +121,7 @@
         <div class="num" id="h-bal">0</div>
         <div class="pts">POINTS</div>
         <div class="worth" id="h-worth"></div>
+        <div class="pts" id="h-phone" style="margin:-8px 0 18px"></div>
       </div>
       <button class="btn" id="h-show"><span class="en">SHOW CODE</span>出示核銷碼</button>
       <p class="note" style="margin-bottom:22px">結帳時出示給店員掃描</p>
@@ -188,13 +189,24 @@ let pollId=null, countId=null, currentToken=null;
 function view(name){ ['loading','bind','home','error'].forEach(v=>$('v-'+v).classList.toggle('hide', v!==name)); }
 function fail(msg){ $('e-msg').textContent = msg; view('error'); }
 
+function step(t){ const el=$('l-step'); if(el) el.textContent=t; }
 async function call(action, data){
-  const res = await fetch(API_URL, {
-    method:'POST',
-    headers:{'Content-Type':'text/plain;charset=utf-8'},
-    body: JSON.stringify(Object.assign({action, idToken: liff.getIDToken()}, data||{}))
-  });
-  const j = await res.json();
+  if(API_URL.indexOf('https://script.google.com/')!==0) throw new Error('API_URL 還沒設定（index.html 裡的網址）');
+  const ctrl = new AbortController(); const to = setTimeout(()=>ctrl.abort(), 25000);
+  let res, text;
+  try{
+    res = await fetch(API_URL, {
+      method:'POST', signal: ctrl.signal,
+      headers:{'Content-Type':'text/plain;charset=utf-8'},
+      body: JSON.stringify(Object.assign({action, idToken: liff.getIDToken()}, data||{}))
+    });
+    text = await res.text();
+  }catch(e){
+    throw new Error(e.name==='AbortError' ? '連線逾時：API 沒有回應，請確認 API 已部署且存取權為「所有人」' : '連不到 API：' + e.message);
+  }finally{ clearTimeout(to); }
+  let j;
+  try{ j = JSON.parse(text); }
+  catch(e){ throw new Error('API 回傳的不是資料（可能需要登入或網址錯誤），請確認 API 部署的存取權為「所有人」'); }
   if(!j.ok){
     if(j.error==='LOGIN_EXPIRED'){ liff.logout(); liff.login({redirectUri: location.href}); throw new Error('重新登入中…'); }
     throw new Error(j.error);
@@ -208,6 +220,7 @@ function render(me){
   $('h-bal').textContent = s.balance;
   $('h-worth').textContent = s.balance>0 ? `= NT$${s.balance} 可折抵` : `團訂滿 ${r.perCups} 杯就會累積點數`;
   $('h-show').disabled = s.balance<=0;
+  $('h-phone').textContent = '綁定電話 ' + (me.phone||'');
 
   const soon = Date.now() + 14*864e5;
   $('h-lots-card').classList.toggle('hide', !s.lots.length);
@@ -284,10 +297,13 @@ $('q-close').onclick = ()=>{ stopTimers(); currentToken=null; $('v-qr').classLis
 
 (async function(){
   try{
+    if(LIFF_ID.indexOf('在這裡')>=0) throw new Error('LIFF_ID 還沒設定（index.html 裡的 LIFF ID）');
+    step('STEP 1/3 啟動 LINE…');
     await liff.init({ liffId: LIFF_ID });
-    if(!liff.isLoggedIn()){ liff.login({ redirectUri: location.href }); return; }
+    if(!liff.isLoggedIn()){ step('STEP 2/3 LINE 登入中…'); liff.login({ redirectUri: location.href }); return; }
+    step('STEP 3/3 讀取你的點數…');
     await loadMe();
-  }catch(e){ fail(e.message || '載入失敗，請稍後再試'); }
+  }catch(e){ fail((e && e.message) || '載入失敗，請稍後再試'); }
 })();
 </script>
 </body>
