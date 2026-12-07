@@ -3,131 +3,196 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
-<title>山花｜團購主點數</title>
+<title>(iN)Bloom 山花｜團購主點數</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Patrick+Hand+SC&family=Silkscreen&family=VT323&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet">
 <script src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <style>
-  :root{--cream:#F6F1E7;--card:#FFFDF8;--purple:#6F5B8E;--purple-l:#EDE6F5;--ink:#3A3A3C;--mute:#8A8690;--line:#E6DFD2;--ok:#4E7D5B;--bad:#B5534B}
+  :root{--bg:#BDBDBD;--win:#C3C3C3;--ink:#111;--navy:#0A1F8F;--navy2:#3A74D8;--shade:#808080;--dark:#404040;--light:#DFDFDF;--bad:#B3261E;--note:#FFF3B0}
   *{box-sizing:border-box}
-  body{margin:0;background:var(--cream);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"PingFang TC","Noto Sans TC",sans-serif;-webkit-font-smoothing:antialiased;min-height:100vh}
-  .wrap{max-width:440px;margin:0 auto;padding:28px 18px calc(40px + env(safe-area-inset-bottom))}
-  .brand{text-align:center;margin-bottom:22px}
-  .brand .en{font-size:11px;letter-spacing:.35em;color:var(--mute)}
-  .brand .zh{font-size:20px;letter-spacing:.2em;margin-top:6px;font-weight:600}
-  .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px;margin-bottom:14px}
-  .hero{text-align:center;padding:28px 20px}
-  .hero .hi{font-size:14px;color:var(--mute)}
-  .hero .num{font-size:56px;font-weight:600;color:var(--purple);line-height:1.1;margin:10px 0 2px;letter-spacing:-.02em}
-  .hero .unit{font-size:13px;color:var(--mute)}
-  .hero .worth{font-size:13px;margin-top:10px;color:var(--ink)}
-  .btn{display:block;width:100%;border:0;border-radius:14px;padding:15px;font-size:16px;font-weight:600;background:var(--purple);color:#fff;letter-spacing:.08em;cursor:pointer;font-family:inherit}
-  .btn:disabled{opacity:.45}
-  .btn.ghost{background:transparent;color:var(--purple);border:1px solid var(--purple)}
-  h3{font-size:12px;color:var(--mute);font-weight:500;letter-spacing:.15em;margin:0 0 10px}
-  .lot,.it{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--line);font-size:14px}
-  .lot:last-child,.it:last-child{border-bottom:0}
-  .soon{color:var(--bad);font-size:11px;margin-left:6px}
-  .t{font-size:12px;color:var(--mute);margin-top:2px}
-  .pt{font-weight:600}.plus{color:var(--ok)}.minus{color:var(--bad)}
-  .rules{font-size:13px;line-height:1.9;color:var(--ink);padding-left:18px;margin:0}
-  input{width:100%;border:1px solid var(--line);border-radius:12px;padding:14px;font-size:18px;letter-spacing:.06em;background:#fff;margin:12px 0 14px;font-family:inherit;text-align:center}
-  input:focus{outline:2px solid var(--purple-l);border-color:var(--purple)}
-  .center{text-align:center}
-  .mute{color:var(--mute);font-size:13px;line-height:1.7}
-  .err{color:var(--bad);font-size:13px;min-height:18px;text-align:center}
+  html,body{margin:0}
+  body{background:var(--bg);color:var(--ink);font-family:"Noto Sans TC",-apple-system,sans-serif;font-size:15px;-webkit-font-smoothing:antialiased;padding:20px 12px calc(30px + env(safe-area-inset-bottom));min-height:100vh}
+  .frame{max-width:460px;margin:0 auto}
   .hide{display:none!important}
-  /* 核銷碼畫面 */
-  .sheet{position:fixed;inset:0;background:rgba(58,58,60,.45);display:flex;align-items:flex-end;justify-content:center;z-index:10}
-  .sheet .panel{background:var(--card);width:100%;max-width:440px;border-radius:24px 24px 0 0;padding:26px 22px calc(26px + env(safe-area-inset-bottom));text-align:center}
-  #qr{display:inline-block;padding:14px;background:#fff;border-radius:16px;border:1px solid var(--line);margin:14px 0 6px}
+
+  .top{display:flex;justify-content:space-between;align-items:flex-end;gap:8px}
+  .tab{position:relative;display:inline-flex;align-items:center;gap:9px;background:#fff;border:2.5px solid var(--ink);border-left:0;border-bottom:0;padding:9px 14px 7px 6px;margin-left:30px;z-index:2;top:2.5px}
+  .tab::before{content:"";position:absolute;left:-28px;top:-2.5px;bottom:0;width:38px;background:#fff;border-top:2.5px solid var(--ink);border-left:2.5px solid var(--ink);transform:skewX(-32deg);transform-origin:bottom left;z-index:-1}
+  .logo{font-family:"Archivo Black",sans-serif;font-size:23px;letter-spacing:-.02em;line-height:1}
+  .badge{font-weight:900;font-size:12px;border:2px solid var(--ink);border-radius:50%;padding:2px 11px;transform:rotate(-3deg);white-space:nowrap}
+  .tag{font-family:Silkscreen,monospace;font-size:9px;letter-spacing:.05em;padding-bottom:9px;display:flex;align-items:center;gap:6px;white-space:nowrap}
+  .tag::before{content:"";width:9px;height:9px;background:var(--ink)}
+  .sheet{background:#fff;border:2.5px solid var(--ink);padding:20px 14px 18px;overflow:hidden}
+
+  .hand{font-family:"Patrick Hand SC",cursive;font-size:25px;line-height:1.1;transform:rotate(-2deg);margin:4px 0 18px 4px}
+  .oval{position:relative;display:inline-flex;align-items:baseline;gap:6px;font-family:"Patrick Hand SC",cursive;font-size:24px;padding:8px 20px}
+  .oval b{font-weight:900;font-size:13px;letter-spacing:.25em}
+  .oval::before{content:"";position:absolute;inset:0 -2px;border:2px solid var(--ink);border-radius:50%;transform:rotate(-5deg)}
+  .oval::after{content:"";position:absolute;inset:4px -7px -3px 0;border:1.3px solid var(--ink);border-radius:46% 54% 50% 50%;transform:rotate(3deg)}
+
+  .win{background:var(--win);border:2px solid;border-color:var(--light) var(--dark) var(--dark) var(--light);box-shadow:1px 1px 0 var(--ink),inset 1px 1px #fff,inset -1px -1px var(--shade);padding:3px;margin-bottom:16px}
+  .bar{background:linear-gradient(90deg,var(--navy),var(--navy2));color:#fff;font-family:Silkscreen,monospace;font-size:11px;display:flex;justify-content:space-between;align-items:center;padding:3px 3px 3px 7px;gap:8px}
+  .bar span:first-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .ctl{display:flex;gap:2px;flex:none}
+  .ctl i{width:17px;height:15px;background:var(--win);border:1.5px solid;border-color:#fff var(--dark) var(--dark) #fff;color:var(--ink);font:10px/1 Silkscreen,monospace;font-style:normal;display:grid;place-items:center}
+  .body{padding:14px 12px}
+  .well{background:#fff;border:2px solid;border-color:var(--shade) #fff #fff var(--shade);padding:4px 10px}
+
+  .btn{display:block;width:100%;font:700 16px "Noto Sans TC",sans-serif;letter-spacing:.12em;color:var(--ink);background:var(--win);border:2px solid;border-color:#fff var(--dark) var(--dark) #fff;box-shadow:0 0 0 1.5px var(--ink),inset -1px -1px var(--shade),inset 1px 1px var(--light);padding:13px;cursor:pointer;border-radius:0}
+  .btn:active{border-color:var(--dark) #fff #fff var(--dark);box-shadow:0 0 0 1.5px var(--ink),inset 1px 1px var(--shade)}
+  .btn:disabled{color:var(--shade);text-shadow:1px 1px #fff}
+  .btn .en{font-family:Silkscreen,monospace;font-weight:400;font-size:12px;letter-spacing:.05em;margin-right:8px}
+  .btn.plain{box-shadow:inset -1px -1px var(--shade),inset 1px 1px var(--light);font-size:14px;padding:10px}
+  input{width:100%;font:20px VT323,"Noto Sans TC",monospace;letter-spacing:.12em;text-align:center;padding:10px;background:#fff;color:var(--ink);border:2px solid;border-color:var(--shade) #fff #fff var(--shade);box-shadow:inset 1px 1px var(--dark);border-radius:0;-webkit-appearance:none;appearance:none;margin:12px 0 6px}
+  input:focus{outline:1px dotted var(--ink);outline-offset:2px}
+  .txt{font-size:14px;line-height:1.75;margin:0}
+  .note{font-size:12px;color:#444;line-height:1.7;margin:10px 0 0;text-align:center}
+  .err{font-family:VT323,"Noto Sans TC",monospace;font-size:18px;color:var(--bad);min-height:22px;margin-bottom:10px}
+
+  .hero{text-align:center;padding:6px 0 4px}
+  .num{font-family:"Archivo Black",sans-serif;font-size:96px;line-height:.95;letter-spacing:-.04em;margin:12px 0 2px}
+  .pts{font-family:Silkscreen,monospace;font-size:11px;letter-spacing:.2em}
+  .worth{font-family:VT323,"Noto Sans TC",monospace;font-size:20px;margin:8px 0 18px}
+  .row-it{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px dashed #999;font-size:14px}
+  .row-it:last-child{border-bottom:0}
+  .t{font-family:VT323,"Noto Sans TC",monospace;font-size:16px;color:#444}
+  .pt{font-family:"Archivo Black",sans-serif;font-size:17px;white-space:nowrap}
+  .minus{color:var(--bad)}
+  .soon{font-family:Silkscreen,monospace;font-size:9px;background:var(--ink);color:#fff;padding:1px 5px;margin-left:6px;vertical-align:2px}
+  .mono{font-family:VT323,"Noto Sans TC",monospace;font-size:17px;line-height:1.35}
+  .stop{font-family:VT323,"Noto Sans TC",monospace;font-size:17px;line-height:1.4;margin:22px 2px 0}
+  .stop p{margin:0}
+
+  .pbar{height:22px;background:#fff;border:2px solid;border-color:var(--shade) #fff #fff var(--shade);padding:2px}
+  .pbar i{display:block;height:100%;width:55%;background:repeating-linear-gradient(90deg,var(--navy) 0 11px,transparent 11px 13px);transition:width 1s steps(1)}
+  .pbar.run i{animation:load 1.8s steps(14) infinite}
+  @keyframes load{from{width:0}to{width:100%}}
+
+  .foot{margin-top:24px;border-top:2.5px solid var(--ink);padding-top:12px}
+  .mark{display:block;font-family:"Archivo Black",sans-serif;font-size:clamp(46px,15vw,86px);line-height:.82;letter-spacing:-.045em;white-space:nowrap}
+  .sys{font-family:VT323,monospace;font-size:14px;line-height:1.15;margin-top:10px;display:flex;justify-content:space-between}
+
+  .modal{position:fixed;inset:0;background:rgba(17,17,17,.4);display:flex;align-items:center;justify-content:center;padding:16px;z-index:20}
+  .modal .win{width:100%;max-width:360px;margin:0}
+  .qrbox{background:#fff;border:2px solid;border-color:var(--shade) #fff #fff var(--shade);padding:14px;display:flex;justify-content:center}
   #qr img,#qr canvas{display:block}
-  .code{font-size:34px;letter-spacing:.3em;font-weight:600;color:var(--ink);margin:6px 0 2px;padding-left:.3em}
-  .count{font-size:13px;color:var(--mute)}
-  .done{font-size:44px;color:var(--ok);margin:12px 0 4px}
-  .loading{text-align:center;color:var(--mute);padding:60px 0;font-size:14px}
+  .code{font-family:VT323,monospace;font-size:46px;letter-spacing:.28em;text-align:center;margin:10px 0 4px;padding-left:.28em;line-height:1}
+  .count{font-family:VT323,"Noto Sans TC",monospace;font-size:17px;display:flex;justify-content:space-between;margin:10px 0 5px}
+  .center{text-align:center}
+  .big{font-family:"Archivo Black",sans-serif;font-size:54px;line-height:1;margin:8px 0}
+  @media(max-width:380px){.tag{display:none}}
 </style>
 </head>
 <body>
-<div class="wrap">
-  <div class="brand"><div class="en">in(BLOOM)</div><div class="zh">山花 團購主點數</div></div>
-
-  <div id="v-loading" class="loading">載入中…</div>
-
-  <!-- 綁定電話 -->
-  <div id="v-bind" class="hide">
-    <div class="card center">
-      <div style="font-size:15px;font-weight:600">揪團辛苦了 🌸</div>
-      <p class="mute">第一次使用，請輸入你在山花團訂時留的電話。<br>綁定之後，就能隨時在這裡查看點數。</p>
-      <input id="b-phone" type="tel" inputmode="numeric" placeholder="0912345678" maxlength="12">
-      <div class="err" id="b-err"></div>
-      <button class="btn" id="b-go">綁定</button>
-    </div>
-    <p class="mute center">一支電話只能綁定一個 LINE 帳號。<br>如果顯示已被綁定，請聯繫店員協助。</p>
+<div class="frame">
+  <div class="top">
+    <div class="tab"><span class="logo">(iN)Bloom</span><span class="badge">山花</span></div>
+    <div class="tag">FLOWERS OUT OF PLACE</div>
   </div>
+  <div class="sheet">
 
-  <!-- 主畫面 -->
-  <div id="v-home" class="hide">
-    <div class="card hero">
-      <div class="hi" id="h-hi"></div>
-      <div class="num" id="h-bal">0</div>
-      <div class="unit">可用點數</div>
-      <div class="worth" id="h-worth"></div>
+    <!-- 載入中 -->
+    <div id="v-loading" class="win">
+      <div class="bar"><span>I AM THIRSTY (55%)</span><span class="ctl"><i>_</i><i>□</i><i>×</i></span></div>
+      <div class="body"><div class="pbar run"><i></i></div><p class="mono" style="margin:10px 0 0">讀取你的點數中…</p></div>
     </div>
-    <button class="btn" id="h-show">出示核銷碼</button>
-    <p class="mute center" style="margin:8px 0 18px">結帳時出示給店員掃描</p>
 
-    <div class="card" id="h-lots-card"><h3>點數到期日</h3><div id="h-lots"></div></div>
-    <div class="card"><h3>點數紀錄</h3><div id="h-hist"></div></div>
-    <div class="card"><h3>回饋規則</h3><ul class="rules" id="h-rules"></ul></div>
-  </div>
+    <!-- 綁定 -->
+    <div id="v-bind" class="hide">
+      <div class="hand">THIRSTY?<br>BETTER CALL (iN)Bloom</div>
+      <div class="win">
+        <div class="bar"><span>NEW_USER.EXE — 第一次使用</span><span class="ctl"><i>_</i><i>□</i><i>×</i></span></div>
+        <div class="body">
+          <p class="txt">揪團辛苦了！請輸入你在山花團訂時留的電話，綁定後就能隨時查看點數。</p>
+          <input id="b-phone" type="tel" inputmode="numeric" placeholder="0912345678" maxlength="12">
+          <div class="err" id="b-err"></div>
+          <button class="btn" id="b-go"><span class="en">OK</span>綁定</button>
+        </div>
+      </div>
+      <p class="note">一支電話只能綁定一個 LINE 帳號。<br>如果顯示已被綁定，請聯繫山花店員。</p>
+    </div>
 
-  <div id="v-error" class="hide card center">
-    <p class="mute" id="e-msg"></p>
-    <button class="btn ghost" onclick="location.reload()">重新整理</button>
+    <!-- 主畫面 -->
+    <div id="v-home" class="hide">
+      <div class="hero">
+        <span class="oval">Your Points <b>點數</b></span>
+        <div class="num" id="h-bal">0</div>
+        <div class="pts">POINTS</div>
+        <div class="worth" id="h-worth"></div>
+      </div>
+      <button class="btn" id="h-show"><span class="en">SHOW CODE</span>出示核銷碼</button>
+      <p class="note" style="margin-bottom:22px">結帳時出示給店員掃描</p>
+
+      <div class="win" id="h-lots-card">
+        <div class="bar"><span>EXPIRY.TXT — 點數到期日</span><span class="ctl"><i>_</i><i>□</i><i>×</i></span></div>
+        <div class="body"><div class="well" id="h-lots"></div></div>
+      </div>
+      <div class="win">
+        <div class="bar"><span>HISTORY.LOG — 點數紀錄</span><span class="ctl"><i>_</i><i>□</i><i>×</i></span></div>
+        <div class="body"><div class="well" id="h-hist"></div></div>
+      </div>
+      <div class="stop" id="h-rules"></div>
+    </div>
+
+    <!-- 錯誤 -->
+    <div id="v-error" class="hide">
+      <div class="stop"><p>*** STOP :)</p><p id="e-msg"></p><p>&nbsp;</p></div>
+      <button class="btn plain" onclick="location.reload()">重新整理</button>
+    </div>
+
+    <div class="foot">
+      <span class="mark">(iN)Bloom</span>
+      <div class="sys"><span>CALICO_INBLOOM.SYS</span><span>GROUP ORDER REWARD</span></div>
+    </div>
   </div>
 </div>
 
 <!-- 核銷碼 -->
-<div class="sheet hide" id="v-qr">
-  <div class="panel">
-    <div id="q-live">
-      <h3 style="margin:0">請出示給店員</h3>
-      <div id="qr"></div>
-      <div class="code" id="q-code"></div>
-      <div class="count" id="q-count"></div>
-      <p class="mute" style="margin:10px 0 16px">店員也可以直接輸入上面的 6 位數字<br>本次最多可折抵 <b id="q-max"></b> 點</p>
+<div class="modal hide" id="v-qr">
+  <div class="win">
+    <div class="bar"><span id="q-title">SCAN_ME.EXE</span><span class="ctl"><i>_</i><i>□</i><i>×</i></span></div>
+    <div class="body">
+      <div id="q-live">
+        <div class="qrbox"><div id="qr"></div></div>
+        <div class="code" id="q-code"></div>
+        <div class="count"><span id="q-pct"></span><span id="q-count"></span></div>
+        <div class="pbar"><i id="q-bar" style="width:100%"></i></div>
+        <p class="note">店員可以掃 QR，或輸入上面 6 位數字<br>本次最多折抵 <b id="q-max"></b> 點</p>
+      </div>
+      <div id="q-done" class="hide center">
+        <div class="mono">TASK COMPLETE</div>
+        <div class="big">−<span id="q-used"></span></div>
+        <p class="txt">已折抵・剩 <b id="q-left"></b> 點</p>
+        <div class="hand" style="font-size:22px;margin:12px 0 4px">THANK YOU FOR THE GROUP ORDER :)</div>
+      </div>
+      <div id="q-exp" class="hide">
+        <div class="stop" style="margin:0 0 6px"><p>*** STOP :)</p><p id="q-expmsg">核銷碼已過期，請重新產生。</p></div>
+      </div>
+      <button class="btn plain" id="q-close" style="margin-top:14px">關閉</button>
     </div>
-    <div id="q-done" class="hide">
-      <div class="done">✓</div>
-      <div style="font-size:17px;font-weight:600">已折抵 <span id="q-used"></span> 點</div>
-      <p class="mute">剩餘 <span id="q-left"></span> 點・謝謝你幫大家揪團 🌸</p>
-    </div>
-    <div id="q-exp" class="hide"><p class="mute" style="margin:16px 0">核銷碼已過期，請重新產生</p></div>
-    <button class="btn ghost" id="q-close">關閉</button>
   </div>
 </div>
 
 <script>
 /* ======== 設定（部署後填這兩個） ======== */
-const LIFF_ID = '2013036481-IYm7sMzg';
-const API_URL = 'https://script.google.com/macros/s/AKfycby8UeA_KIhGeOP5ZqK-BCTBOndhIKRRr4vXOh2bdjeHzx1Q1NYeEWJyXYkZsgWenI0pLg/exec';
+const LIFF_ID = '在這裡貼上 LIFF ID';
+const API_URL = '在這裡貼上客人端 API 的網址（…/exec）';
 /* ===================================== */
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let pollId=null, countId=null, currentToken=null;
 
-function view(name){
-  ['loading','bind','home','error'].forEach(v=>$('v-'+v).classList.toggle('hide', v!==name));
-}
+function view(name){ ['loading','bind','home','error'].forEach(v=>$('v-'+v).classList.toggle('hide', v!==name)); }
 function fail(msg){ $('e-msg').textContent = msg; view('error'); }
 
 async function call(action, data){
-  const idToken = liff.getIDToken();
   const res = await fetch(API_URL, {
     method:'POST',
     headers:{'Content-Type':'text/plain;charset=utf-8'},
-    body: JSON.stringify(Object.assign({action, idToken}, data||{}))
+    body: JSON.stringify(Object.assign({action, idToken: liff.getIDToken()}, data||{}))
   });
   const j = await res.json();
   if(!j.ok){
@@ -140,59 +205,67 @@ async function call(action, data){
 function render(me){
   if(!me.bound){ view('bind'); return; }
   const s = me.summary, r = me.rules;
-  $('h-hi').textContent = `${me.name ? me.name+'，' : ''}揪團辛苦了`;
   $('h-bal').textContent = s.balance;
-  $('h-worth').textContent = s.balance>0 ? `可折抵 NT$${s.balance}` : '團訂滿 '+r.perCups+' 杯就會累積點數';
+  $('h-worth').textContent = s.balance>0 ? `= NT$${s.balance} 可折抵` : `團訂滿 ${r.perCups} 杯就會累積點數`;
   $('h-show').disabled = s.balance<=0;
 
   const soon = Date.now() + 14*864e5;
   $('h-lots-card').classList.toggle('hide', !s.lots.length);
   $('h-lots').innerHTML = s.lots.map(l=>{
     const near = new Date(l.expiry.replace(/\//g,'-')+'T23:59:59').getTime() < soon;
-    return `<div class="lot"><span>${esc(l.expiry)} 到期${near?'<span class="soon">即將到期</span>':''}</span><span class="pt">${l.remaining} 點</span></div>`;
+    return `<div class="row-it"><span class="t">${esc(l.expiry)} 到期${near?'<span class="soon">SOON</span>':''}</span><span class="pt">${l.remaining}</span></div>`;
   }).join('');
 
   $('h-hist').innerHTML = s.history.length ? s.history.map(h=>`
-    <div class="it"><div><div>${esc(h.type)}${h.cups?`・${esc(h.cups)} 杯`:''}</div><div class="t">${esc(h.time)}</div></div>
-    <div class="pt ${h.points>0?'plus':'minus'}">${h.points>0?'+':''}${h.points}</div></div>`).join('')
-    : '<p class="mute" style="margin:0">還沒有紀錄</p>';
+    <div class="row-it"><div><div>${esc(h.type)}${h.cups?`・${esc(h.cups)} 杯`:''}</div><div class="t">${esc(h.time)}</div></div>
+    <div class="pt ${h.points>0?'':'minus'}">${h.points>0?'+':''}${h.points}</div></div>`).join('')
+    : '<div class="row-it t">C:\\&gt; 還沒有紀錄_</div>';
 
   $('h-rules').innerHTML = `
-    <li>電話或線上團訂，每滿 ${r.perCups} 杯送 ${r.perPoints} 點（1 點折 1 元）</li>
-    <li>點數自發送日起 ${r.months} 個月內有效，先到期的先折抵</li>
-    <li>每次消費最多折抵 ${r.maxUse} 點，不找零、不兌現</li>
-    <li>外送平台訂單不適用</li>`;
+    <p>*** RULES :) ${esc(me.name||'')} 揪團辛苦了</p>
+    <p>01. 電話或線上團訂，每滿 ${r.perCups} 杯送 ${r.perPoints} 點（1 點 = 1 元）</p>
+    <p>02. 點數自發送日起 ${r.months} 個月內有效，先到期的先扣</p>
+    <p>03. 每次最多折抵 ${r.maxUse} 點，不找零、不兌現</p>
+    <p>04. 外送平台訂單不適用</p>`;
   view('home');
 }
 
 async function loadMe(){ render(await call('me')); }
 
-/* 綁定 */
 $('b-go').onclick = async ()=>{
-  const btn=$('b-go'); $('b-err').textContent=''; btn.disabled=true; btn.textContent='綁定中…';
+  const btn=$('b-go'); $('b-err').textContent=''; btn.disabled=true;
   try{ render(await call('bind',{phone:$('b-phone').value})); }
-  catch(e){ $('b-err').textContent = e.message; }
-  finally{ btn.disabled=false; btn.textContent='綁定'; }
+  catch(e){ $('b-err').textContent = '*** ' + e.message; }
+  finally{ btn.disabled=false; }
 };
 
-/* 出示核銷碼 */
+function openModal(state){
+  ['live','done','exp'].forEach(s=>$('q-'+s).classList.toggle('hide', s!==state));
+  $('q-title').textContent = state==='done' ? 'COMPLETE.EXE' : state==='exp' ? 'ERROR.EXE' : 'SCAN_ME.EXE';
+  $('v-qr').classList.remove('hide');
+}
 $('h-show').onclick = async ()=>{
-  const btn=$('h-show'); btn.disabled=true; btn.textContent='產生中…';
+  const btn=$('h-show'); btn.disabled=true;
   try{
     const t = await call('token');
     currentToken = t.token;
     $('qr').innerHTML='';
-    new QRCode($('qr'), {text:t.url, width:200, height:200, colorDark:'#3A3A3C', colorLight:'#ffffff', correctLevel:QRCode.CorrectLevel.M});
+    new QRCode($('qr'), {text:t.url, width:190, height:190, colorDark:'#111111', colorLight:'#ffffff', correctLevel:QRCode.CorrectLevel.M});
     $('q-code').textContent = t.code;
     $('q-max').textContent = Math.min(t.maxUse, t.balance);
-    $('q-live').classList.remove('hide'); $('q-done').classList.add('hide'); $('q-exp').classList.add('hide');
-    $('v-qr').classList.remove('hide');
-    let left = t.seconds;
-    const tick=()=>{ $('q-count').textContent = `${Math.floor(left/60)}:${String(left%60).padStart(2,'0')} 內有效`; if(left--<=0) expired(); };
-    clearInterval(countId); tick(); countId=setInterval(tick,1000);
-    clearInterval(pollId); pollId=setInterval(poll,3000);
-  }catch(e){ alert(e.message); }
-  finally{ btn.textContent='出示核銷碼'; btn.disabled=false; }
+    openModal('live');
+    const total = t.seconds; let left = total;
+    const tick=()=>{
+      const pct = Math.max(0, Math.round(left/total*100));
+      $('q-pct').textContent = `VALID (${pct}%)`;
+      $('q-count').textContent = `${Math.floor(left/60)}:${String(left%60).padStart(2,'0')}`;
+      $('q-bar').style.width = pct + '%';
+      if(left--<=0) expired();
+    };
+    stopTimers(); tick(); countId=setInterval(tick,1000); pollId=setInterval(poll,3000);
+  }catch(e){
+    $('q-expmsg').textContent = e.message; openModal('exp');
+  }finally{ btn.disabled=false; }
 };
 async function poll(){
   if(!currentToken) return;
@@ -201,16 +274,14 @@ async function poll(){
     if(s.status==='已使用'){
       stopTimers();
       $('q-used').textContent = s.used; $('q-left').textContent = s.balance;
-      $('q-live').classList.add('hide'); $('q-done').classList.remove('hide');
-      loadMe();
+      openModal('done'); loadMe();
     } else if(s.status!=='有效') expired();
   }catch(e){}
 }
-function expired(){ stopTimers(); $('q-live').classList.add('hide'); $('q-exp').classList.remove('hide'); }
+function expired(){ stopTimers(); $('q-expmsg').textContent='核銷碼已過期，請重新產生。'; openModal('exp'); }
 function stopTimers(){ clearInterval(pollId); clearInterval(countId); }
 $('q-close').onclick = ()=>{ stopTimers(); currentToken=null; $('v-qr').classList.add('hide'); };
 
-/* 啟動 */
 (async function(){
   try{
     await liff.init({ liffId: LIFF_ID });
