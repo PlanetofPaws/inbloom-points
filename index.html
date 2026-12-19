@@ -245,19 +245,24 @@ function render(me){
     <div class="hi">${me.name?esc(me.name)+'，':''}揪團辛苦了 🌸</div>
     <ol>
       <li><b>01</b><span>團訂每滿 ${r.perCups} 杯送 ${r.perPoints} 點（1 點 = 1 元）</span></li>
-      <li><b>02</b><span>點數 ${r.months} 個月內有效，先到期的先扣</span></li>
-      <li><b>03</b><span>每次最多折抵 ${r.maxUse} 點，不找零、不兌現</span></li>
-      <li><b>04</b><span>外送平台訂單不適用</span></li>
-      <li><b>05</b><span>不得與其他優惠活動併用</span></li>
+      <li><b>02</b><span>一張發票算一筆訂單，杯數不可跨單累計</span></li>
+      <li><b>03</b><span>點數 ${r.months} 個月內有效，先到期的先扣</span></li>
+      <li><b>04</b><span>每次最多折抵 ${r.maxUse} 點，不找零、不兌現</span></li>
+      <li><b>05</b><span>限來店自取或門市消費時折抵</span></li>
+      <li><b>06</b><span>外送平台訂單不列入點數累積</span></li>
+      <li><b>07</b><span>不得與其他優惠活動併用</span></li>
     </ol>`;
   view('home');
 }
 
-async function loadMe(){ render(await call('me')); }
+const CACHE_KEY='inbloom_me_v1';
+function saveCache(me){ try{ localStorage.setItem(CACHE_KEY, JSON.stringify(me)); }catch(e){} }
+function readCache(){ try{ return JSON.parse(localStorage.getItem(CACHE_KEY)||'null'); }catch(e){ return null; } }
+async function loadMe(){ const me = await call('me'); if(me.bound) saveCache(me); render(me); }
 
 $('b-go').onclick = async ()=>{
   const btn=$('b-go'); $('b-err').textContent=''; btn.disabled=true;
-  try{ render(await call('bind',{phone:$('b-phone').value})); }
+  try{ const me = await call('bind',{phone:$('b-phone').value}); if(me.bound) saveCache(me); render(me); }
   catch(e){ $('b-err').textContent = '*** ' + e.message; }
   finally{ btn.disabled=false; }
 };
@@ -268,6 +273,7 @@ function openModal(state){
   $('v-qr').classList.remove('hide');
 }
 $('h-show').onclick = async ()=>{
+  if(!window.__ready){ return; }
   const btn=$('h-show'); btn.disabled=true;
   try{
     const t = await call('token');
@@ -306,6 +312,8 @@ function stopTimers(){ clearInterval(pollId); clearInterval(countId); }
 $('q-close').onclick = ()=>{ stopTimers(); currentToken=null; $('v-qr').classList.add('hide'); };
 
 (async function(){
+  const cached = readCache();
+  if(cached && cached.bound) render(cached);   // 先秀上次的點數，背景再更新
   try{
     if(LIFF_ID.indexOf('在這裡')>=0) throw new Error('LIFF_ID 還沒設定（index.html 裡的 LIFF ID）');
     step('STEP 1/3 啟動 LINE…');
@@ -313,7 +321,8 @@ $('q-close').onclick = ()=>{ stopTimers(); currentToken=null; $('v-qr').classLis
     if(!liff.isLoggedIn()){ step('STEP 2/3 LINE 登入中…'); liff.login({ redirectUri: location.href }); return; }
     step('STEP 3/3 讀取你的點數…');
     await loadMe();
-  }catch(e){ fail((e && e.message) || '載入失敗，請稍後再試'); }
+    window.__ready = true;
+  }catch(e){ if(!(cached && cached.bound)) fail((e && e.message) || '載入失敗，請稍後再試'); }
 })();
 </script>
 </body>
